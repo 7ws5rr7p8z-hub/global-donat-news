@@ -1,0 +1,1 @@
+# global-donat-news
