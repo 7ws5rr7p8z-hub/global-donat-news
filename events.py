@@ -1,9 +1,14 @@
 import json
 import os
+import re
 import urllib.request
 import xml.etree.ElementTree as ET
+
 from datetime import datetime, timezone, timedelta
-from urllib.parse import quote
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from urllib.parse import quote, urlparse
+
 
 GAMES = {
     "Free Fire": [
@@ -13,13 +18,13 @@ GAMES = {
     ],
     "PUBG Mobile Global": [
         '"PUBG MOBILE" global event',
-        '"PUBG MOBILE" new mode',
-        '"PUBG MOBILE" collaboration'
+        '"PUBG MOBILE" collaboration',
+        '"PUBG MOBILE" new mode'
     ],
     "Mobile Legends": [
-        '"Mobile Legends" in-game event',
+        '"Mobile Legends" event skin',
         '"MLBB" collaboration event',
-        '"Mobile Legends" new skin event'
+        '"Mobile Legends" free skin event'
     ]
 }
 
@@ -36,8 +41,54 @@ BLOCKED_WORDS = [
     "esports statistics",
     "most watched",
     "prize pool",
-    "tournament results"
+    "tournament results",
+    "championship teams",
+    "esports tournament"
 ]
+
+
+class ImageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.image = ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "meta":
+            return
+
+        data = dict(attrs)
+        key = data.get("property", "").lower()
+        name = data.get("name", "").lower()
+
+        if key == "og:image" or name == "twitter:image":
+            value = data.get("content", "").strip()
+
+            if value.startswith("https://"):
+                self.image = value
+
+
+def get_image(link):
+    try:
+        request = urllib.request.Request(
+            link,
+            headers={
+                "User-Agent": "Mozilla/5.0 GLOBAL-DONAT/1.0"
+            }
+        )
+
+        with urllib.request.urlopen(request, timeout=15) as response:
+            html = response.read(1500000).decode(
+                "utf-8", errors="ignore"
+            )
+
+        parser = ImageParser()
+        parser.feed(html)
+
+        return parser.image
+
+    except Exception as error:
+        print("Изображение не получено:", error)
+        return ""
 
 
 def get_news(game, queries):
@@ -67,13 +118,20 @@ def get_news(game, queries):
                 continue
 
             try:
-                event_date = datetime.strptime(
-                    pub_date, "%a, %d %b %Y %H:%M:%S %Z"
-                ).replace(tzinfo=timezone.utc)
-            except ValueError:
+                event_date = parsedate_to_datetime(pub_date)
+
+                if event_date.tzinfo is None:
+                    event_date = event_date.replace(tzinfo=timezone.utc)
+
+                event_date = event_date.astimezone(timezone.utc)
+
+            except Exception:
                 continue
 
-            if event_date > now or now - event_date > timedelta(days=MAX_AGE_DAYS):
+            if event_date > now:
+                continue
+
+            if now - event_date > timedelta(days=MAX_AGE_DAYS):
                 continue
 
             found[link] = {
@@ -88,20 +146,27 @@ def get_news(game, queries):
         found.values(),
         key=lambda event: event["date"],
         reverse=True
-    )
+    )[:5]
 
-    return events[:5]
+    for event in events:
+        event["image"] = get_image(event["link"])
+
+        if event["image"]:
+            print("Изображение найдено:", event["title"])
+        else:
+            print("Изображения нет:", event["title"])
+
+    return events
 
 
 def main():
-    filename = "events.json"
-
     result = {}
 
     for game, queries in GAMES.items():
         try:
             result[game] = get_news(game, queries)
             print(game, "Найдено:", len(result[game]))
+
         except Exception as error:
             result[game] = []
             print(game, "Ошибка:", error)
@@ -111,7 +176,7 @@ def main():
         "events": result
     }
 
-    with open(filename, "w", encoding="utf-8") as file:
+    with open("events.json", "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
 
     print("Обновление игровых событий завершено")
