@@ -1,23 +1,14 @@
 {
-  "updated": "2026-12-30T12:46:05+00:00",
+  "updated": "2026-12-30T14:02:37.800948+00:00",
   "events": {
-    "Free Fire": [
-      {
-        "game": "Free Fire",
-        "title": "FREY / SILVERHEART — Official Event",
-        "date": "16 December 2026",
-        "link": "https://ff.garena.com/",
-        "image": "https://cdn.wildflamestudio.com/common/web_event/official2.ff.garena.all/202612/c195d1fb251be34fd7929fe716cd57a1.jpeg"
-        "image": "https://cdn.wildflamestudio.com/common/web_event/official2.ff.garena.all/202612/f2c825bb9247d0a8995dda074b93f37f.jpeg"
-      }
-    ],
+    "Free Fire": [],
     "PUBG Mobile Global": [
       {
         "game": "PUBG Mobile Global",
-        "title": "Miravix X-Suit",
-        "date": "Дата не указана",
-        "link": "https://www.pubgmobile.com/",
-        "image": "https://www.pubgmobile.com/images/event/Miravix_X_Suit/bg2.jpg"
+        "title": "Miravix X-Suit - Pubgmobile",
+        "date": "Fri, 27 Nov 2026 17:51:17 GMT",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1xMm9jUU8yTW1SOWhYVlptYnB3cm5qYkVpUFp5b0cxemJzbGJRcWwwWmtYbURXellEZFQtM0tvY05YWHVFS2pTM2x1REpjS2VfYXZYQld0ZFFsU08tbEtxUg?oc=5",
+        "image": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300"
       }
     ],
     "Mobile Legends": []
