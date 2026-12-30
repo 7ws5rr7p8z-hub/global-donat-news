@@ -8,9 +8,18 @@
         "date": "16 December 2026",
         "link": "https://ff.garena.com/",
         "image": "https://cdn.wildflamestudio.com/common/web_event/official2.ff.garena.all/202612/c195d1fb251be34fd7929fe716cd57a1.jpeg"
+        "image": "https://cdn.wildflamestudio.com/common/web_event/official2.ff.garena.all/202612/f2c825bb9247d0a8995dda074b93f37f.jpeg"
       }
     ],
-    "PUBG Mobile Global": [],
+    "PUBG Mobile Global": [
+      {
+        "game": "PUBG Mobile Global",
+        "title": "Miravix X-Suit",
+        "date": "Дата не указана",
+        "link": "https://www.pubgmobile.com/",
+        "image": "https://www.pubgmobile.com/images/event/Miravix_X_Suit/bg2.jpg"
+      }
+    ],
     "Mobile Legends": []
   }
 }
