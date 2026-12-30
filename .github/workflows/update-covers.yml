@@ -1,0 +1,35 @@
+name: Update Game Covers
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 22 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-covers:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download game covers
+        run: python covers.py
+
+      - name: Save covers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add covers.json covers/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update game covers"
+            git push
+          fi
