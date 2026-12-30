@@ -1,5 +1,9 @@
 {
-  "Free Fire": null,
+  "Free Fire": {
+    "file": "covers/free_fire.jpg",
+    "license": "CC0",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/a4/COMMUNAUT%C3%89_FREE_FIRE_MEA_FRENCH.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+  },
   "PUBG Mobile": {
     "file": "covers/pubg_mobile.png",
     "license": "CC BY 3.0",
