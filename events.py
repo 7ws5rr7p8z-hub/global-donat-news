@@ -6,9 +6,21 @@ from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 
 GAMES = {
-    "Free Fire": "Free Fire Garena event 2026",
-    "PUBG Mobile Global": "PUBG Mobile Global event 2026",
-    "Mobile Legends": "Mobile Legends Bang Bang event 2026"
+    "Free Fire": [
+        '"Free Fire" event',
+        '"Free Fire" collaboration',
+        '"Free Fire" new mode'
+    ],
+    "PUBG Mobile Global": [
+        '"PUBG MOBILE" global event',
+        '"PUBG MOBILE" new mode',
+        '"PUBG MOBILE" collaboration'
+    ],
+    "Mobile Legends": [
+        '"Mobile Legends" in-game event',
+        '"MLBB" collaboration event',
+        '"Mobile Legends" new skin event'
+    ]
 }
 
 NEWS_URL = (
@@ -16,75 +28,82 @@ NEWS_URL = (
     "&hl=en-US&gl=US&ceid=US:en"
 )
 
-MAX_AGE_DAYS = 45
+MAX_AGE_DAYS = 30
+
+BLOCKED_WORDS = [
+    "redeem code",
+    "redeem codes",
+    "esports statistics",
+    "most watched",
+    "prize pool",
+    "tournament results"
+]
 
 
-def get_news(game, query):
-    url = NEWS_URL.format(quote(query))
-
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "GLOBAL-DONAT/1.0"}
-    )
-
-    with urllib.request.urlopen(request, timeout=30) as response:
-        root = ET.fromstring(response.read())
-
-    events = []
+def get_news(game, queries):
+    found = {}
     now = datetime.now(timezone.utc)
 
-    for item in root.findall(".//item"):
-        title = item.findtext("title", "").strip()
-        link = item.findtext("link", "").strip()
-        pub_date = item.findtext("pubDate", "").strip()
+    for query in queries:
+        url = NEWS_URL.format(quote(query))
 
-        if not title or not link or not pub_date:
-            continue
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": "GLOBAL-DONAT/1.0"}
+        )
 
-        try:
-            event_date = datetime.strptime(
-                pub_date, "%a, %d %b %Y %H:%M:%S %Z"
-            ).replace(tzinfo=timezone.utc)
-        except ValueError:
-            continue
+        with urllib.request.urlopen(request, timeout=30) as response:
+            root = ET.fromstring(response.read())
 
-        if now - event_date > timedelta(days=MAX_AGE_DAYS):
-            continue
+        for item in root.findall(".//item"):
+            title = item.findtext("title", "").strip()
+            link = item.findtext("link", "").strip()
+            pub_date = item.findtext("pubDate", "").strip()
 
-        events.append({
-            "game": game,
-            "title": title,
-            "date": pub_date,
-            "link": link,
-            "image": ""
-        })
+            if not title or not link or not pub_date:
+                continue
 
-        if len(events) == 5:
-            break
+            if any(word in title.lower() for word in BLOCKED_WORDS):
+                continue
 
-    return events
+            try:
+                event_date = datetime.strptime(
+                    pub_date, "%a, %d %b %Y %H:%M:%S %Z"
+                ).replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+
+            if event_date > now or now - event_date > timedelta(days=MAX_AGE_DAYS):
+                continue
+
+            found[link] = {
+                "game": game,
+                "title": title,
+                "date": pub_date,
+                "link": link,
+                "image": ""
+            }
+
+    events = sorted(
+        found.values(),
+        key=lambda event: event["date"],
+        reverse=True
+    )
+
+    return events[:5]
 
 
 def main():
     filename = "events.json"
 
-    old_data = {"updated": "", "events": {}}
-
-    if os.path.exists(filename):
-        try:
-            with open(filename, "r", encoding="utf-8") as file:
-                old_data = json.load(file)
-        except Exception:
-            pass
-
     result = {}
 
-    for game, query in GAMES.items():
+    for game, queries in GAMES.items():
         try:
-            result[game] = get_news(game, query)
+            result[game] = get_news(game, queries)
             print(game, "Найдено:", len(result[game]))
         except Exception as error:
-            result[game] = old_data.get("events", {}).get(game, [])
+            result[game] = []
             print(game, "Ошибка:", error)
 
     data = {
@@ -95,11 +114,8 @@ def main():
     with open(filename, "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
 
-    print("Обновление завершено")
+    print("Обновление игровых событий завершено")
 
-
-if __name__ == "__main__":
-    main()
 
 if __name__ == "__main__":
     main()
