@@ -1,50 +1,45 @@
 import json
 import os
-import re
 import urllib.request
 import xml.etree.ElementTree as ET
 
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urljoin
 
 
 GAMES = {
     "Free Fire": [
-        '"Free Fire" event',
-        '"Free Fire" collaboration',
-        '"Free Fire" new mode'
+        'site:ff.garena.com/en/news Free Fire event',
+        'site:ff.garena.com Free Fire collaboration'
     ],
     "PUBG Mobile Global": [
-        '"PUBG MOBILE" global event',
-        '"PUBG MOBILE" collaboration',
-        '"PUBG MOBILE" new mode'
+        'site:pubgmobile.com event collaboration',
+        'site:pubgmobile.com new X-Suit event'
     ],
     "Mobile Legends": [
-        '"Mobile Legends" event skin',
-        '"MLBB" collaboration event',
-        '"Mobile Legends" free skin event'
+        'site:mobilelegends.com event collaboration',
+        'site:mobilelegends.com new skin event'
     ]
 }
+
+BLOCKED = [
+    "esports", "tournament", "prize pool",
+    "redeem code", "advance server",
+    "most watched", "championship results"
+]
+
+EVENT_WORDS = [
+    "event", "collaboration", "collab", "skin",
+    "festival", "crossover", "x-suit",
+    "winterlands", "new mode"
+]
 
 NEWS_URL = (
     "https://news.google.com/rss/search?q={}"
     "&hl=en-US&gl=US&ceid=US:en"
 )
-
-MAX_AGE_DAYS = 30
-
-BLOCKED_WORDS = [
-    "redeem code",
-    "redeem codes",
-    "esports statistics",
-    "most watched",
-    "prize pool",
-    "tournament results",
-    "championship teams",
-    "esports tournament"
-]
 
 
 class ImageParser(HTMLParser):
@@ -60,23 +55,19 @@ class ImageParser(HTMLParser):
         key = data.get("property", "").lower()
         name = data.get("name", "").lower()
 
-        if key == "og:image" or name == "twitter:image":
-            value = data.get("content", "").strip()
-
-            if value.startswith("https://"):
-                self.image = value
+        if key in ("og:image", "og:image:secure_url") or name == "twitter:image":
+            self.image = data.get("content", "").strip()
 
 
 def get_image(link):
     try:
         request = urllib.request.Request(
             link,
-            headers={
-                "User-Agent": "Mozilla/5.0 GLOBAL-DONAT/1.0"
-            }
+            headers={"User-Agent": "Mozilla/5.0"}
         )
 
         with urllib.request.urlopen(request, timeout=15) as response:
+            page_url = response.geturl()
             html = response.read(1500000).decode(
                 "utf-8", errors="ignore"
             )
@@ -84,102 +75,126 @@ def get_image(link):
         parser = ImageParser()
         parser.feed(html)
 
-        return parser.image
+        if parser.image:
+            image = urljoin(page_url, parser.image)
+            if image.startswith(("https://", "http://")):
+                return image
 
     except Exception as error:
-        print("Изображение не получено:", error)
-        return ""
+        print("Image error:", error)
+
+    return ""
 
 
-def get_news(game, queries):
+def get_events(game, queries):
     found = {}
     now = datetime.now(timezone.utc)
 
     for query in queries:
-        url = NEWS_URL.format(quote(query))
+        try:
+            url = NEWS_URL.format(quote(query))
+            request = urllib.request.Request(
+                url,
+                headers={"User-Agent": "Mozilla/5.0"}
+            )
 
-        request = urllib.request.Request(
-            url,
-            headers={"User-Agent": "GLOBAL-DONAT/1.0"}
-        )
+            with urllib.request.urlopen(request, timeout=25) as response:
+                root = ET.fromstring(response.read())
 
-        with urllib.request.urlopen(request, timeout=30) as response:
-            root = ET.fromstring(response.read())
+            for item in root.findall(".//item"):
+                title = item.findtext("title", "").strip()
+                link = item.findtext("link", "").strip()
+                pub_date = item.findtext("pubDate", "").strip()
 
-        for item in root.findall(".//item"):
-            title = item.findtext("title", "").strip()
-            link = item.findtext("link", "").strip()
-            pub_date = item.findtext("pubDate", "").strip()
+                if not title or not link or not pub_date:
+                    continue
 
-            if not title or not link or not pub_date:
-                continue
+                lower = title.lower()
 
-            if any(word in title.lower() for word in BLOCKED_WORDS):
-                continue
+                if any(word in lower for word in BLOCKED):
+                    continue
 
-            try:
-                event_date = parsedate_to_datetime(pub_date)
+                if not any(word in lower for word in EVENT_WORDS):
+                    continue
 
-                if event_date.tzinfo is None:
-                    event_date = event_date.replace(tzinfo=timezone.utc)
+                try:
+                    date = parsedate_to_datetime(pub_date)
+                    if date.tzinfo is None:
+                        date = date.replace(tzinfo=timezone.utc)
+                    date = date.astimezone(timezone.utc)
+                except Exception:
+                    continue
 
-                event_date = event_date.astimezone(timezone.utc)
+                if date > now or now - date > timedelta(days=60):
+                    continue
 
-            except Exception:
-                continue
+                found[link] = {
+                    "game": game,
+                    "title": title,
+                    "date": pub_date,
+                    "link": link,
+                    "image": ""
+                }
 
-            if event_date > now:
-                continue
+        except Exception as error:
+            print(game, "Search error:", error)
 
-            if now - event_date > timedelta(days=MAX_AGE_DAYS):
-                continue
-
-            found[link] = {
-                "game": game,
-                "title": title,
-                "date": pub_date,
-                "link": link,
-                "image": ""
-            }
-
-    events = sorted(
+    return sorted(
         found.values(),
-        key=lambda event: event["date"],
+        key=lambda x: parsedate_to_datetime(x["date"]),
         reverse=True
     )[:5]
 
-    for event in events:
-        event["image"] = get_image(event["link"])
-
-        if event["image"]:
-            print("Изображение найдено:", event["title"])
-        else:
-            print("Изображения нет:", event["title"])
-
-    return events
-
 
 def main():
+    filename = "events.json"
+
+    old_events = {}
+
+    if os.path.exists(filename):
+        try:
+            with open(filename, "r", encoding="utf-8") as file:
+                old_events = json.load(file).get("events", {})
+        except Exception:
+            pass
+
     result = {}
 
     for game, queries in GAMES.items():
-        try:
-            result[game] = get_news(game, queries)
-            print(game, "Найдено:", len(result[game]))
+        old = old_events.get(game, [])
+        new = get_events(game, queries)
 
-        except Exception as error:
-            result[game] = []
-            print(game, "Ошибка:", error)
+        combined = []
+        seen = set()
+
+        for event in old + new:
+            link = event.get("link", "")
+            if link and link not in seen:
+                seen.add(link)
+                combined.append(event)
+
+        combined.sort(
+            key=lambda x: x.get("date", ""),
+            reverse=True
+        )
+
+        result[game] = combined[:5]
+
+        for event in result[game]:
+            if not event.get("image"):
+                event["image"] = get_image(event["link"])
+
+        print(game, "Событий:", len(result[game]))
 
     data = {
         "updated": datetime.now(timezone.utc).isoformat(),
         "events": result
     }
 
-    with open("events.json", "w", encoding="utf-8") as file:
+    with open(filename, "w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
 
-    print("Обновление игровых событий завершено")
+    print("GLOBAL DONAT: обновление завершено")
 
 
 if __name__ == "__main__":
