@@ -1,8 +1,11 @@
-
 name: Update Game Events
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "events.py"
+      - ".github/workflows/update-events.yml"
   schedule:
     - cron: "0 22 * * *"
 
