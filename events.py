@@ -39,15 +39,22 @@ PINNED_EVENTS = {
         {
             "game": "PUBG Mobile Global",
             "title": "Miravix X-Suit",
-            "date": "Дата не указана",
+            "date": "1 December 2026 – 28 February 2027",
             "link": "https://www.pubgmobile.com/",
             "image": "https://www.pubgmobile.com/images/event/Miravix_X_Suit/bg2.jpg"
+        },
+        {
+            "game": "PUBG Mobile Global",
+            "title": "НОВОЕ СОБЫТИЕ: КОСТЮМ CRYOVEIL WITCH И ВОЗВРАЩЕНИЕ GLACIER M416",
+            "date": "18 December 2026 – 26 January 2027",
+            "link": "https://www.youtube.com/watch?v=hDPcRS5B-Lc",
+            "image": "https://img.youtube.com/vi/hDPcRS5B-Lc/maxresdefault.jpg"
         }
     ],
     "Mobile Legends": [
         {
             "game": "Mobile Legends",
-            "title": "Новый герой Dori — Shepherd of Smiles",
+            "title": "НОВЫЙ ПЕРСОНАЖ: ДОРИ — SHEPHERD OF SMILES",
             "date": "16 December 2026",
             "link": "https://www.youtube.com/watch?v=pqOWWR9w03k",
             "image": "https://pbs.twimg.com/media/HQJ5c9xaoAA9Ixj?format=jpg&name=small"
@@ -173,6 +180,10 @@ def event_key(event):
     title = " ".join(event.get("title", "").lower().split())
     if "miravix" in title:
         return "pubg-miravix-x-suit"
+    if "cryoveil" in title or "glacier" in title:
+        return "pubg-cryoveil-glacier"
+    if "dori" in title:
+        return "mlbb-dori"
     if "frey" in title and "silverheart" in title:
         return "ff-frey-silverheart"
     if "dori" in title:
