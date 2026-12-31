@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T11:32:10.069498+00:00",
+  "updated": "2026-12-31T11:40:00+00:00",
   "events": {
     "Free Fire": [
       {
@@ -14,15 +14,22 @@
       {
         "game": "PUBG Mobile Global",
         "title": "Miravix X-Suit",
-        "date": "Дата не указана",
+        "date": "1 December 2026 – 28 February 2027",
         "link": "https://www.pubgmobile.com/",
         "image": "https://www.pubgmobile.com/images/event/Miravix_X_Suit/bg2.jpg"
+      },
+      {
+        "game": "PUBG Mobile Global",
+        "title": "НОВОЕ СОБЫТИЕ: КОСТЮМ CRYOVEIL WITCH И ВОЗВРАЩЕНИЕ GLACIER M416",
+        "date": "18 December 2026 – 26 January 2027",
+        "link": "https://www.youtube.com/watch?v=hDPcRS5B-Lc",
+        "image": "https://img.youtube.com/vi/hDPcRS5B-Lc/maxresdefault.jpg"
       }
     ],
     "Mobile Legends": [
       {
         "game": "Mobile Legends",
-        "title": "Новый герой Dori — Shepherd of Smiles",
+        "title": "НОВЫЙ ПЕРСОНАЖ: ДОРИ — SHEPHERD OF SMILES",
         "date": "16 December 2026",
         "link": "https://www.youtube.com/watch?v=pqOWWR9w03k",
         "image": "https://pbs.twimg.com/media/HQJ5c9xaoAA9Ixj?format=jpg&name=small"
