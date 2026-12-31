@@ -44,7 +44,15 @@ PINNED_EVENTS = {
             "image": "https://www.pubgmobile.com/images/event/Miravix_X_Suit/bg2.jpg"
         }
     ],
-    "Mobile Legends": []
+    "Mobile Legends": [
+        {
+            "game": "Mobile Legends",
+            "title": "Новый герой Dori — Shepherd of Smiles",
+            "date": "16 December 2026",
+            "link": "https://www.youtube.com/watch?v=pqOWWR9w03k",
+            "image": "https://pbs.twimg.com/media/HQJ5c9xaoAA9Ixj?format=jpg&name=small"
+        }
+    ]
 }
 
 BLOCKED = [
@@ -167,6 +175,8 @@ def event_key(event):
         return "pubg-miravix-x-suit"
     if "frey" in title and "silverheart" in title:
         return "ff-frey-silverheart"
+    if "dori" in title:
+        return "mlbb-dori"
     return event.get("link", "") or title
 
 
