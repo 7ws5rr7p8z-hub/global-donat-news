@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T11:05:51.946521+00:00",
+  "updated": "2026-12-31T11:30:00+00:00",
   "events": {
     "Free Fire": [
       {
@@ -19,6 +19,14 @@
         "image": "https://www.pubgmobile.com/images/event/Miravix_X_Suit/bg2.jpg"
       }
     ],
-    "Mobile Legends": []
+    "Mobile Legends": [
+      {
+        "game": "Mobile Legends",
+        "title": "Новый герой Dori — Shepherd of Smiles",
+        "date": "16 December 2026",
+        "link": "https://www.youtube.com/watch?v=pqOWWR9w03k",
+        "image": "https://pbs.twimg.com/media/HQJ5c9xaoAA9Ixj?format=jpg&name=small"
+      }
+    ]
   }
 }
